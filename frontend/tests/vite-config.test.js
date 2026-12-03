@@ -45,5 +45,11 @@ test("production build accepts a credential-free HTTPS API URL", () => {
 });
 
 test("development config retains local defaults without a production URL", () => {
-  assert.doesNotThrow(() => viteConfig({ mode: "development" }));
+  const config = viteConfig({ mode: "development" });
+  assert.equal(config.base, "/");
+});
+
+test("production config uses the GitHub Pages project path", () => {
+  const config = configureProduction("https://api.example.invalid");
+  assert.equal(config.base, "/orbit-ai/");
 });

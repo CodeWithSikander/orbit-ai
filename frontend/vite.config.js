@@ -1,6 +1,8 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { copyFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 function requireProductionApiUrl(value) {
   if (!value) {
@@ -30,6 +32,24 @@ function requireProductionApiUrl(value) {
   }
 }
 
+function githubPagesFallback() {
+  let outputDirectory;
+
+  return {
+    name: "github-pages-spa-fallback",
+    apply: "build",
+    configResolved(config) {
+      outputDirectory = resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      copyFileSync(
+        resolve(outputDirectory, "index.html"),
+        resolve(outputDirectory, "404.html")
+      );
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   if (mode === "production") {
     const { VITE_API_BASE_URL: apiBaseUrl } = loadEnv(
@@ -41,7 +61,8 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [react(), tailwindcss()],
+    base: mode === "production" ? "/orbit-ai/" : "/",
+    plugins: [react(), tailwindcss(), githubPagesFallback()],
     server: {
       port: 5173,
       host: "127.0.0.1",
