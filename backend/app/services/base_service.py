@@ -1,5 +1,7 @@
 """Reusable base CRUD service and shared transaction/validation helpers."""
 
+from __future__ import annotations
+
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any, Generic, TypeVar
 
